@@ -411,6 +411,7 @@ const COINS = {
 const S = {
   prices: {btc:0, eth:0, sol:0},
   timestamps: {btc:0, eth:0, sol:0},
+  receivedAt: {btc:0, eth:0, sol:0},
   prev: {btc:0, eth:0, sol:0},
   candles: {btc:[], eth:[], sol:[]},
   portfolio: null,
@@ -458,6 +459,7 @@ function connectWS() {
     S.prev[coin] = S.prices[coin];
     S.prices[coin] = d.price;
     S.timestamps[coin] = d.timestamp;
+    S.receivedAt[coin] = Date.now();
     updateTicker(coin);
     updateCandle(coin, d.price, d.timestamp);
     if (S.view === 'dashboard') { updateDashLive(); if (S.chartCoin === coin) drawMainChart(); updateMarketRow(coin); }
@@ -948,7 +950,7 @@ let modalState = {type:'buy', coin:'btc'};
 let quoteInterval = null;
 function refreshQuote() {
   const coin = modalState.coin;
-  const feedAge = Date.now() - (S.timestamps[coin] || 0);
+  const feedAge = Date.now() - (S.receivedAt[coin] || 0);
   const btn = document.getElementById('modal-submit');
   if (feedAge > 10000) {
     document.getElementById('modal-price').textContent = 'Price stale — waiting for feed';
