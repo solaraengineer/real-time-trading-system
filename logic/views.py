@@ -14,7 +14,7 @@ from logic.decorators import jwt_required
 from logic.models import Asset, Transaction, Wallet
 from logic.redis_client import VALID_COINS, get_latest_price, verify_price_at_timestamp
 
-QUOTE_EXPIRY_MS = 3000
+QUOTE_EXPIRY_MS = 6000
 
 
 def generate_transaction_id():
