@@ -39,6 +39,7 @@ def buy(request):
         amount = Decimal(str(body.get('amount', '')))
         client_price = Decimal(str(body.get('price', '')))
         client_timestamp = int(body.get('timestamp', 0))
+        quoted_at = int(body.get('quoted_at', 0))
     except (InvalidOperation, ValueError, TypeError):
         return JsonResponse({'error': 'Invalid amount, price, or timestamp'}, status=400)
 
@@ -47,12 +48,16 @@ def buy(request):
 
     server_now_ms = int(time.time() * 1000)
 
-    if client_timestamp > server_now_ms:
+    # Use quoted_at (client wall-clock) for expiry check, fall back to Binance timestamp
+    expiry_ref = quoted_at if quoted_at > 0 else client_timestamp
+
+    if expiry_ref > server_now_ms:
         return JsonResponse({'error': 'Invalid timestamp'}, status=400)
 
-    if (server_now_ms - client_timestamp) > QUOTE_EXPIRY_MS:
+    if (server_now_ms - expiry_ref) > QUOTE_EXPIRY_MS:
         return JsonResponse({'error': 'Quote expired, re-quote at current price'}, status=400)
 
+    # Use Binance timestamp for price verification (matches stored price history)
     verified_price = verify_price_at_timestamp(coin, client_price, client_timestamp)
     if verified_price is None:
         return JsonResponse({'error': 'Price data unavailable or price mismatch'}, status=400)

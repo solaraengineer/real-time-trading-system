@@ -5,7 +5,7 @@ from decimal import Decimal
 import redis
 
 VALID_COINS = ('btc', 'eth', 'sol')
-PRICE_TTL_MS = 5000
+PRICE_TTL_MS = 15000
 
 _pool = None
 
@@ -45,8 +45,8 @@ def get_latest_price(coin: str):
 
 def verify_price_at_timestamp(coin: str, client_price: Decimal, client_timestamp: int):
     r = get_redis()
-    low = client_timestamp - 2000
-    high = client_timestamp + 2000
+    low = client_timestamp - 5000
+    high = client_timestamp + 5000
     entries = r.zrangebyscore(f'prices:{coin}', low, high)
     if not entries:
         latest = r.get(f'price:{coin}')

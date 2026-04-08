@@ -948,6 +948,14 @@ let modalState = {type:'buy', coin:'btc'};
 let quoteInterval = null;
 function refreshQuote() {
   const coin = modalState.coin;
+  const feedAge = Date.now() - (S.timestamps[coin] || 0);
+  const btn = document.getElementById('modal-submit');
+  if (feedAge > 10000) {
+    document.getElementById('modal-price').textContent = 'Price stale — waiting for feed';
+    btn.disabled = true;
+    return;
+  }
+  btn.disabled = false;
   modalState.price = S.prices[coin];
   modalState.timestamp = S.timestamps[coin] || Date.now();
   modalState.quoteAt = Date.now();
@@ -1035,7 +1043,7 @@ document.getElementById('modal-submit').addEventListener('click', async () => {
   if (!price) { toast('Price not available', 'error'); return; }
   let res;
   if (modalState.type === 'buy') {
-    res = await apiPost('/api/buy/', {coin, amount:amt, price, timestamp: modalState.timestamp});
+    res = await apiPost('/api/buy/', {coin, amount:amt, price, timestamp: modalState.timestamp, quoted_at: modalState.quoteAt});
   } else {
     res = await apiPost('/api/sell/', {coin, amount:amt});
   }
